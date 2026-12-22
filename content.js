@@ -28,6 +28,29 @@ const WORK = [
   {
     featured: true,
     venue: 'Preprint 2026',
+    title: 'Shape from Radar: Panoramic Point Splatting for 3D Geometry and Novel Views from Rotating mmWave Radar Apertures',
+    href: 'https://shape-from-radar.github.io/',
+    authors: '**Adnan Armouti**, [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
+    note: 'The first splatting renderer for raw rotating radar: our method recovers 3D geometry and synthesizes novel views.',
+    clips: [
+      // TextRadar window moore_2f_w01a, both clips. First the capture: the LiDAR scene, the
+      // schematic robot, the radar stage turning, then the drive with each rotation's real
+      // range-azimuth map (left) and the PPS render (right). Then the geometry: the fitted
+      // points coloured by distance to the LiDAR (0-25 cm) and the LiDAR beside them. Clip B
+      // ends on clip A's first view, so the pair loops without a cut.
+      { src: 'assets/projects/sfr/sfr_a_capture_light.mp4', poster: 'assets/projects/sfr/sfr_a_capture_light_poster.jpg',
+        dark: { src: 'assets/projects/sfr/sfr_a_capture_dark.mp4', poster: 'assets/projects/sfr/sfr_a_capture_dark_poster.jpg' } },
+      { src: 'assets/projects/sfr/sfr_b_geometry_light.mp4', poster: 'assets/projects/sfr/sfr_b_geometry_light_poster.jpg',
+        dark: { src: 'assets/projects/sfr/sfr_b_geometry_dark.mp4', poster: 'assets/projects/sfr/sfr_b_geometry_dark_poster.jpg' } },
+    ],
+    pair: 'alternate',
+    resources: [
+      { label: 'project page', href: 'https://shape-from-radar.github.io/' },
+    ],
+  },
+  {
+    featured: true,
+    venue: 'Preprint 2026',
     title: '4D Point Splatting for mmWave Radar Micro-Doppler Differentiable Rendering',
     href: 'https://4d-point-splatting.github.io/',
     authors: '**Adnan Armouti**, [Guanyue Qian](https://thooomasqian.github.io/), [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',

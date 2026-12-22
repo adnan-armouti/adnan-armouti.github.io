@@ -440,7 +440,7 @@ html:not(.js) .drawer { grid-template-rows: 1fr; }     /* no script: nothing fol
 }
 .entry-title {
   display: block; margin-bottom: 4px;
-  font-size: 15px; font-weight: 600; line-height: 1.42;
+  font-size: 15px; font-weight: 600; line-height: 1.35;   /* = a note line (13.5 px x 1.5), so every tile is the same height whether its title wraps or its note does */
   color: var(--ink); text-decoration: none;
   transition: color var(--ease);
 }
