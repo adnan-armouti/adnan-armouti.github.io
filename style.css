@@ -620,7 +620,10 @@ a.record-title:hover { color: var(--mark); }
      share a 19px line, and each description is given exactly the lines its card
      has left (--n, set by wireReel), so every card is full and all are one height. */
   .entry { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 0; row-gap: 0; }
-  .entry-fig  { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 9; border-radius: 0; }
+  /* 16:9 held open by padding: Safari gives a stretched grid item with an
+     aspect-ratio and nothing in flow no size at all. */
+  .entry-fig  { grid-column: 1; grid-row: 1; width: 100%; border-radius: 0; }
+  .entry-fig::before { content: ""; display: block; padding-top: 56.25%; }
   .entry-body { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; padding: 11px 14px 13px; }
   .entry-venue { top: 9px; }
   .entry-title { margin-bottom: 4px; line-height: 19px; letter-spacing: -.008em; }
