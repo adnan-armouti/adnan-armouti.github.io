@@ -596,13 +596,13 @@ a.record-title:hover { color: var(--mark); }
   .hero .prose p { font-size: 14.5px; line-height: 22px; }
   .hero .prose p:not(.bio-toggle) { text-align: left; }
 
-  /* Papers and patents become reels: one card at a time, the next one showing at
-     the edge. wireReel adds the bars and moves them on. */
+  /* Papers and patents become reels: one card at a time, centred, its neighbours
+     showing at the edges. wireReel adds the bars and moves them on. */
   .worklist, .recordlist {
     display: flex; gap: 12px;
-    margin: 0 calc(var(--s5) * -1); padding: 2px var(--s5) 6px;
+    margin: 0 calc(var(--s5) * -1); padding: 2px calc((100vw - min(300px, 100vw - 76px)) / 2) 6px;
     overflow-x: auto; overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory; scroll-padding-inline: var(--s5);
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .worklist::-webkit-scrollbar, .recordlist::-webkit-scrollbar { display: none; }
@@ -611,7 +611,7 @@ a.record-title:hover { color: var(--mark); }
   .drawer.is-open, .drawer.is-open > .drawer-inner { display: contents; }
   .entry, .record {
     flex: 0 0 min(300px, calc(100vw - 76px));
-    scroll-snap-align: start; scroll-snap-stop: always;
+    scroll-snap-align: center; scroll-snap-stop: always;
     transition: opacity 320ms var(--ease-slow), box-shadow var(--ease);
   }
   .is-reel .entry:not(.is-now), .is-reel .record:not(.is-now) { opacity: .5; }
