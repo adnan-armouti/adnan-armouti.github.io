@@ -8,17 +8,15 @@
      href      where the title points (project page if there is one)
      authors   "Plain Name, [Linked Name](url), **Adnan Armouti**"
      note      one sentence on the contribution, set in the caption voice
+     brief     a shorter note for phones, when the full one would be cut off there
+     lead      the opening words of the title, set large on their own line; omit
+               to keep the title whole
      honours   ["Oral", "Best Paper Finalist"] or omit
      figure    path to a ~1.19:1 crop (the desktop slot is 188x158); .mp4/.webm plays inline (muted, looped);
                add fit:'contain' to letterbox instead
-     wide      optional 21:9 crop of the same figure for the phone band, where
-               the slot is a wide strip rather than the near-square desktop one
      poster    still shown before/if the video does not play (video only)
-     clips     instead of figure: two { src, poster } clips. Desktop plays
-               them one after the other in the single slot; phones show them
-               side by side, governed by `pair`
-     pair      'alternate' — one plays while the other waits, faded, then swap
-               'together'  — both play at once, in step
+     clips     instead of figure: two { src, poster } clips, played one after the
+               other in the same slot
      A clip may carry dark: { src, poster } — used while the page is dark
      resources [{ label, href }] — rendered in RESOURCE_ORDER, rule-separated
      featured  true to also list it on the front page
@@ -28,10 +26,12 @@ const WORK = [
   {
     featured: true,
     venue: 'Preprint 2026',
+    lead: 'Shape from Radar:',
+    brief: 'The first splatting renderer for raw rotating radar: our method recovers 3D geometry and synthesizes novel views.',
     title: 'Shape from Radar: Panoramic Point Splatting for 3D Geometry and Novel Views from Rotating mmWave Radar Apertures',
     href: 'https://shape-from-radar.github.io/',
     authors: '**Adnan Armouti**, [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
-    note: 'The first splatting renderer for raw rotating radar: our method recovers 3D geometry and synthesizes novel views.',
+    note: 'The first splatting renderer for raw rotating radar: oriented points carrying position, normal and material render complex returns through the radar\'s own image formation, recovering 3D geometry and synthesizing novel views.',
     clips: [
       // TextRadar window moore_2f_w01a, both clips. First the capture: the LiDAR scene, the
       // schematic robot, the radar stage turning, then the drive with each rotation's real
@@ -43,7 +43,6 @@ const WORK = [
       { src: 'assets/projects/sfr/sfr_b_geometry_light.mp4', poster: 'assets/projects/sfr/sfr_b_geometry_light_poster.jpg',
         dark: { src: 'assets/projects/sfr/sfr_b_geometry_dark.mp4', poster: 'assets/projects/sfr/sfr_b_geometry_dark_poster.jpg' } },
     ],
-    pair: 'alternate',
     resources: [
       { label: 'project page', href: 'https://shape-from-radar.github.io/' },
       { label: 'paper',        href: 'https://arxiv.org/abs/2612.37699' },
@@ -52,7 +51,9 @@ const WORK = [
   {
     featured: true,
     venue: 'Preprint 2026',
-    title: '4D Point Splatting for mmWave Radar Micro-Doppler Differentiable Rendering',
+    lead: '4D Point Splatting',
+    brief: 'The first differentiable point splatting renderer to fit a moving person to a real radar capture.',
+    title: '4D Point Splatting for mmWave Radar Micro-Doppler Differentiable Rendering and Novel Motion Synthesis',
     href: 'https://4d-point-splatting.github.io/',
     authors: '**Adnan Armouti**, [Guanyue Qian](https://thooomasqian.github.io/), [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
     note: 'The first differentiable point splatting renderer to fit a moving person to a real radar capture: points carrying material, normal and velocity splat into range and Doppler bins, so the micro-Doppler matches the recording.',
@@ -66,7 +67,6 @@ const WORK = [
       { src: 'assets/projects/4dps/4dps_b_md_light.mp4', poster: 'assets/projects/4dps/4dps_b_md_light_poster.jpg',
         dark: { src: 'assets/projects/4dps/4dps_b_md_dark.mp4', poster: 'assets/projects/4dps/4dps_b_md_dark_poster.jpg' } },
     ],
-    pair: 'alternate',
     resources: [
       { label: 'project page', href: 'https://4d-point-splatting.github.io/' },
       { label: 'paper',        href: 'https://arxiv.org/abs/2611.08342' },
@@ -75,6 +75,8 @@ const WORK = [
   {
     featured: true,
     venue: 'NeurIPS 2026',
+    lead: '3D Point Splatting',
+    brief: 'The first differentiable point splatting renderer for radar novel view synthesis, yielding complex ADC, range profiles and RA maps from one model.',
     title: '3D Point Splatting for mmWave Radar Novel View Synthesis',
     href: 'https://3d-point-splatting.github.io/',
     authors: '**Adnan Armouti**, [Yixuan Gao](https://adamgao1996.github.io/), [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
@@ -89,8 +91,7 @@ const WORK = [
         dark: { src: 'assets/projects/3dps/3dps_a_splat_dark.mp4', poster: 'assets/projects/3dps/3dps_a_splat_dark_poster.jpg' } },
       { src: 'assets/projects/3dps/3dps_b_ramap_light.mp4', poster: 'assets/projects/3dps/3dps_b_ramap_light_poster.jpg',
         dark: { src: 'assets/projects/3dps/3dps_b_ramap_dark.mp4', poster: 'assets/projects/3dps/3dps_b_ramap_dark_poster.jpg' } },
-    ],
-    pair: 'alternate',   // phones: side by side, one plays while the other waits faded
+    ],   // phones: side by side, one plays while the other waits faded
     resources: [
       { label: 'project page', href: 'https://3d-point-splatting.github.io/' },
       { label: 'paper',        href: 'https://arxiv.org/abs/2609.11894' },
@@ -102,6 +103,8 @@ const WORK = [
   {
     featured: true,
     venue: 'ECCV 2026',
+    lead: 'mmIR:',
+    brief: 'The first FMCW radar inverse renderer that fits a differentiable, physics-based ray tracing model to real captures, then re-renders high-resolution 3D radar data.',
     title: 'mmIR: Frequency-Space Inverse Rendering for 3D Millimeter-Wave Radar ADC Synthesis',
     href: 'https://mmwave-inverse-rendering.github.io/',
     authors: '**Adnan Armouti**, [Yixuan Gao](https://adamgao1996.github.io/), [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
@@ -111,8 +114,7 @@ const WORK = [
         dark: { src: 'assets/projects/mmir/mmir_a_raytrace_dark.mp4', poster: 'assets/projects/mmir/mmir_a_raytrace_dark_poster.jpg' } },
       { src: 'assets/projects/mmir/mmir_b_dense.mp4',    poster: 'assets/projects/mmir/mmir_b_dense_poster.jpg',
         dark: { src: 'assets/projects/mmir/mmir_b_dense_dark.mp4',    poster: 'assets/projects/mmir/mmir_b_dense_dark_poster.jpg' } },
-    ],
-    pair: 'alternate',   // phones: side by side, one plays while the other waits faded
+    ],   // phones: side by side, one plays while the other waits faded
     resources: [
       { label: 'project page', href: 'https://mmwave-inverse-rendering.github.io/' },
       { label: 'paper',        href: 'https://doi.org/10.1007/978-3-032-37359-5_9' },
@@ -123,6 +125,8 @@ const WORK = [
   },
   {
     venue: 'MobiCom 2026',
+    lead: 'mmFHE:',
+    brief: 'The first system to run an end-to-end mmWave radar sensing pipeline entirely under fully homomorphic encryption.',
     title: 'mmFHE: mmWave Sensing with End-to-End Fully Homomorphic Encryption',
     href: 'https://tanvir9476.github.io/projects/mmfhe/',
     authors: '[Tanvir Ahmed](https://tanvir9476.github.io), [Yixuan Gao](https://adamgao1996.github.io/), **Adnan Armouti**, [Rajalakshmi Nandakumar](https://rajalakshminandakumar.com/)',
@@ -135,6 +139,7 @@ const WORK = [
   },
   {
     venue: 'ECCV 2024',
+    lead: 'Implicit Neural Models',
     title: 'Implicit Neural Models to Extract Heart Rate from Video',
     href: 'https://implicitppg.github.io/',
     authors: '[Pradyumna Chari](https://pradyumnachari.github.io/)*, [Anirudh Bindiganavale Harish](https://anirudhbharish.github.io/)*, **Adnan Armouti**, [Alexander Vilesov](https://asvilesov.github.io/), [Sanjit Sarda](https://sanjit1.github.io/), [Laleh Jalilian](https://www.uclahealth.org/providers/laleh-jalilian), [Achuta Kadambi](https://www.ee.ucla.edu/achuta-kadambi/)',
@@ -149,6 +154,7 @@ const WORK = [
   },
   {
     venue: 'Preprint 2024',
+    lead: 'Thermal Imaging and Radar',
     title: 'Thermal Imaging and Radar for Remote Sleep Monitoring of Breathing and Apnea',
     href: 'https://arxiv.org/abs/2407.11936',
     authors: 'Kai Del Regno, [Alexander Vilesov](https://asvilesov.github.io/), **Adnan Armouti**, [Anirudh Bindiganavale Harish](https://anirudhbharish.github.io/), Selim Emir Can, [Ashley Kita](https://www.uclahealth.org/providers/ashley-kita), [Achuta Kadambi](https://www.ee.ucla.edu/achuta-kadambi/)',
@@ -162,12 +168,12 @@ const WORK = [
   {
     featured: true,
     venue: 'SIGGRAPH 2022',
+    lead: 'Blending Camera and 77 GHz Radar Sensing',
     title: 'Blending Camera and 77 GHz Radar Sensing for Equitable, Robust Plethysmography',
     href: 'http://visual.ee.ucla.edu/equi_pleth_camera_rf.htm/',
     authors: '[Alexander Vilesov](https://asvilesov.github.io/)*, [Pradyumna Chari](https://pradyumnachari.github.io/)*, **Adnan Armouti***, [Anirudh Bindiganavale Harish](https://anirudhbharish.github.io/), Kimaya Kulkarni, Ananya Deoghare, [Laleh Jalilian](https://www.uclahealth.org/providers/laleh-jalilian), [Achuta Kadambi](https://www.ee.ucla.edu/achuta-kadambi/)',
     note: 'The first camera-radar fusion for skin-tone-equitable remote plethysmography.',
     figure: 'assets/projects/equipleth/equipleth_card.jpg',
-    wide:   'assets/projects/equipleth/equipleth_wide.jpg',
     resources: [
       { label: 'project page', href: 'http://visual.ee.ucla.edu/equi_pleth_camera_rf.htm/' },
       { label: 'paper',        href: 'https://doi.org/10.1145/3528223.3530161' },

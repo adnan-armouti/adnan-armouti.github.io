@@ -63,11 +63,9 @@ function resources(list) {
     const i = RESOURCE_ORDER.indexOf(r.label);
     return i < 0 ? RESOURCE_ORDER.length : i;
   };
-  const has = (l) => list.some((r) => r.label === l);
-  const onPhone = new Set(['project page', 'paper', has('code') ? 'code' : 'video']);
   return [...list]
     .sort((a, b) => rank(a) - rank(b))
-    .map((r) => `<a href="${esc(r.href)}"${onPhone.has(r.label) ? '' : ' class="on-wide"'}>`
+    .map((r) => `<a href="${esc(r.href)}">`
       // "project page" is just "project" on a phone, where the row is tight
       + `${glyph(r.label)}${r.label === 'project page'
           ? '<span class="on-wide">project page</span><span class="on-narrow">project</span>'
@@ -75,26 +73,31 @@ function resources(list) {
     .join('');
 }
 
-let noteId = 0;
+// The title as a large lead line with the rest beneath. A lead's closing colon
+// is hidden rather than dropped, so copying or reading aloud keeps the title.
+function splitTitle(w) {
+  if (!w.lead || !w.title.startsWith(w.lead)) return esc(w.title);
+  const colon = w.lead.endsWith(':');
+  return `<span class="t-lead">${esc(colon ? w.lead.slice(0, -1) : w.lead)}${colon ? '<span class="t-colon">:</span>' : ''}</span> `
+    + `<span class="t-rest">${esc(w.title.slice(w.lead.length).trim())}</span>`;
+}
+
 function entry(w) {
   const fit = w.fit === 'contain' ? ' contain' : '';
   const vid = (c, extra = '') => {
     const d = c.dark || {};
     return `<video data-src="${esc(c.src)}"${c.poster ? ` data-poster="${esc(c.poster)}"` : ''}`
       + (d.src ? ` data-src-dark="${esc(d.src)}"` : '') + (d.poster ? ` data-poster-dark="${esc(d.poster)}"` : '')
-      + ` muted playsinline preload="metadata" aria-hidden="true"${extra}></video>`;
+      + ` muted playsinline preload="none" aria-hidden="true"${extra}></video>`;
   };
   let fig;
   if (w.clips && w.clips.length === 2) {
     // Two clips. Loop is off: the pair controller decides what plays next.
-    fig = `<div class="entry-fig pair${fit}" data-pair="${esc(w.pair || 'alternate')}">${vid(w.clips[0])}${vid(w.clips[1])}</div>`;
+    fig = `<div class="entry-fig pair${fit}">${vid(w.clips[0])}${vid(w.clips[1])}</div>`;
   } else if (w.figure && /\.(mp4|webm)$/i.test(w.figure)) {
     fig = `<div class="entry-fig${fit}">${vid({ src: w.figure, poster: w.poster }, ' loop')}</div>`;
   } else if (w.figure) {
-    const img = `<img src="${esc(w.figure)}" alt="" loading="lazy">`;
-    // Phones get the wide crop when there is one; the picture element swaps at the phone band.
-    fig = `<div class="entry-fig${fit}">${w.wide
-      ? `<picture><source media="(max-width: 720px)" srcset="${esc(w.wide)}">${img}</picture>` : img}</div>`;
+    fig = `<div class="entry-fig${fit}"><img src="${esc(w.figure)}" alt="" loading="lazy"></div>`;
   } else {
     fig = '<div></div>';
   }
@@ -102,11 +105,10 @@ function entry(w) {
   <span class="entry-venue">${esc(w.venue)}${honours(w.honours)}</span>
   ${fig}
   <div class="entry-body">
-    <a class="entry-title" href="${esc(w.href)}">${esc(w.title)}</a>
+    <a class="entry-title" href="${esc(w.href)}">${splitTitle(w)}</a>
     <p class="entry-authors"><span class="name-wide">${byline(w.authors)}</span><span class="name-narrow">${byline(w.authors, true)}</span></p>
-    <div class="note-fold fold" id="note-${++noteId}"><div class="fold-inner"><p class="entry-note">${esc(w.note)}</p></div></div>
-    <p class="note-toggle fold-toggle"><a class="more" href="#note-${noteId}">show more</a></p>
-    <nav class="entry-links">${resources(w.resources)}</nav>
+    <div class="note"><p class="entry-note">${w.brief ? `<span class="n-full">${esc(w.note)}</span><span class="n-brief">${esc(w.brief)}</span>` : esc(w.note)}</p></div>
+    <nav class="entry-links${(w.resources || []).length > 4 ? ' many' : ''}">${resources(w.resources)}</nav>
   </div>
 </article>`;
 }
@@ -248,17 +250,6 @@ function wireMoreBio(drawerId, linkId) {
             { shut: 'more about me', open: 'show less' });
 }
 
-// Every tile's description folds the same way, so a phone shows title, byline
-// and links, and opens the prose on request.
-function wireNotes(listId) {
-  const host = document.getElementById(listId);
-  if (!host) return;
-  host.querySelectorAll('.note-fold').forEach((fold) => {
-    const link = host.querySelector(`.note-toggle a[href="#${fold.id}"]`);
-    phoneFold(fold, link, { shut: 'show more', open: 'show less' });
-  });
-}
-
 // The news list keeps every entry in flow and simply shows a window on it: a
 // few rows deep and scrollable while folded, its full height once opened. The
 // height animates between the two, so the page does not jump.
@@ -276,6 +267,7 @@ function wireMoreNews(listId, linkId) {
   addEventListener('resize', edge);
 
   discloser(link, { shut: `show all (${count})`, open: 'show fewer' }, (isOpen) => {
+    if (PHONE.matches) { list.style.maxHeight = ''; list.classList.toggle('is-folded', !isOpen); edge(); return; }
     const full = list.scrollHeight;
     if (!isOpen && !list.classList.contains('is-folded')) {
       list.style.maxHeight = full + 'px';          // start from where it stands
@@ -292,9 +284,6 @@ function wireMoreNews(listId, linkId) {
     }, { once: true });
   }, list.id);
 }
-
-// Phones show a clip pair side by side; wider screens show one slot.
-const narrow = matchMedia('(max-width: 720px)');
 
 // Is the page currently dark? The switch sets data-mode; otherwise the OS decides.
 const isNight = () => {
@@ -339,7 +328,8 @@ function playVideo(v) {
   // later, fall back to the same retry.
   setTimeout(() => { if (v.paused && onScreen(v)) onGesture(); }, 1200);
 }
-const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight
+  && Math.min(r.right, innerWidth) - Math.max(r.left, 0) > r.width / 4; };
 let armed = false;
 function onGesture() {
   if (armed) return;
@@ -359,21 +349,26 @@ function onGesture() {
   // actually grants, and a scroll or a tap both begin with one.
   ['touchstart', 'touchend', 'click'].forEach((e) => addEventListener(e, go, { once: true, passive: true }));
 }
-function applyThemeAll() { document.querySelectorAll('.entry-fig video').forEach(applyTheme); }
+function applyThemeAll() { document.querySelectorAll('.entry-fig video[src]').forEach(applyTheme); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeAll);
 
-// Drive every clip pair. On a wide screen the two play in turn in the one
-// slot. On a phone, 'alternate' plays one while the other waits faded and then
-// swaps; 'together' runs both in step. Single clips just loop. Everything is
-// paused while off screen so the page is not decoding video nobody can see.
+// Drive every clip pair: the two play in turn in the one slot. Single clips just
+// loop. Everything is paused while off screen so the page is not decoding video
+// nobody can see.
 function watchVideos(root) {
-  root.querySelectorAll('.entry-fig video').forEach(applyTheme);
+  // Nothing is fetched until a figure is within half a screen of view; the second
+  // clip of a pair waits until the first is running.
+  const ready = (v) => { if (!v.getAttribute('src')) applyTheme(v); };
+  const near = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
+    if (!isIntersecting) return;
+    ready(target.querySelector('video')); near.unobserve(target);
+  }), { rootMargin: '50% 0px' });
+  root.querySelectorAll('.entry-fig').forEach((f) => { if (f.querySelector('video')) near.observe(f); });
   const pairs = root.querySelectorAll('.entry-fig.pair');
   const singles = root.querySelectorAll('.entry-fig:not(.pair) video');
 
   pairs.forEach((box) => {
     const [a, b] = box.querySelectorAll('video');
-    const mode = box.dataset.pair;
     let active = 0;
     const show = (i) => {
       box.dataset.active = String(i);
@@ -388,21 +383,18 @@ function watchVideos(root) {
       out.classList.remove('is-active');
       vids[i].classList.remove('is-leaving'); vids[i].classList.add('is-active');
     };
-    const play = (v) => { seek(v, 0); playVideo(v); };
-    const together = () => mode === 'together' && narrow.matches;
+    const play = (v) => { ready(v); seek(v, 0); playVideo(v); };
+    a.addEventListener('playing', () => { ready(b); b.preload = 'auto'; }, { once: true });
 
     const start = () => {
-      if (together()) { a.loop = b.loop = true; play(a); play(b); return; }
       a.loop = b.loop = false;
       show(active); play([a, b][active]);
     };
     const stop = () => { a.pause(); b.pause(); };
 
     [a, b].forEach((v, k) => v.addEventListener('ended', () => {
-      if (together()) return;
       active = 1 - k; show(active); play([a, b][active]);
     }));
-    narrow.addEventListener('change', () => { stop(); if (box.dataset.visible === '1') start(); });
 
     box._start = start; box._stop = stop;
     show(0);
@@ -442,4 +434,137 @@ function wireMode(btnId) {
     try { localStorage.setItem('mode', root.dataset.mode); } catch (_) {}
     applyThemeAll();
   });
+}
+
+// The email address stays out of the page source: it is assembled when a visitor
+// touches, focuses or hovers the icon, in time for the tap itself.
+function wireMail() {
+  document.querySelectorAll('a[data-u]').forEach((a) => {
+    const set = () => { a.href = 'mai' + 'lto:' + a.dataset.u + '@' + a.dataset.d; };
+    ['pointerenter', 'pointerdown', 'focus', 'click'].forEach((e) => a.addEventListener(e, set, { capture: true }));
+  });
+}
+
+/* --- Phones: the papers as a reel ----------------------------------------- */
+
+// One card at a time, moving on by itself while its bar fills. It runs only while
+// the reel is properly in view, and the first touch hands control to the visitor
+// for good: nothing slides away from someone who is reading. The button beside the
+// bars pauses and resumes. Reduced-motion visitors get the same reel, standing still.
+const REELS = [];
+function wireReel(listId, { auto = true, label = 'Papers' } = {}) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  const TURN = 6500;                                   // one card's turn, in ms
+  const phone = matchMedia('(max-width: 720px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = () => [...list.querySelectorAll('.entry, .record, .fact')].filter((c) => !c.closest('.drawer:not(.is-open)'));
+
+  const reel = document.createElement('div');
+  reel.className = 'reel';
+  reel.innerHTML = '<div class="reel-bars"></div><button type="button" class="reel-play">'
+    + '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>'
+    + '<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button>';
+  list.after(reel);
+  const bars = reel.querySelector('.reel-bars'), btn = reel.querySelector('.reel-play');
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', `${label}, one at a time`);
+  const me = { seen: false }; REELS.push(me);
+  if (!auto) reel.classList.add('is-manual');
+
+  let set = [], now = 0, spent = 0, held = calm.matches || !auto, seen = false, last = 0, moving = 0;
+
+  const paintBars = () => [...bars.children].forEach((b, i) => {
+    b.classList.toggle('is-past', i < now || (held && i === now));
+    b.firstChild.firstChild.style.transform = !held && i === now ? `scaleX(${Math.min(1, spent / TURN)})` : '';
+    if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+  const mark = (i) => { now = i; spent = 0; set.forEach((c, k) => {
+      c.classList.toggle('is-now', k === i);
+      const f = c.querySelector('.entry-fig');
+      if (k !== i && phone.matches && f && f._stop) f._stop();
+    });
+    paintBars();
+  };
+  const hold = (h) => {
+    held = h; spent = 0; reel.classList.toggle('is-held', h);
+    btn.setAttribute('aria-label', h ? 'Play through the cards' : 'Pause'); paintBars();
+  };
+  const go = (i) => {
+    moving = performance.now() + 900;                  // our own scroll, not the visitor's
+    mark(i);
+    list.scrollTo({ left: set[i].offsetLeft - set[0].offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  const build = () => {
+    const keep = set[now];
+    set = cards();
+    bars.innerHTML = '';
+    set.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'reel-bar'; b.innerHTML = '<i><b></b></i>';
+      b.setAttribute('aria-label', `${label} ${i + 1} of ${set.length}: ${c.querySelector('.entry-title, .record-title, .fact-title').textContent.trim()}`);
+      b.addEventListener('click', () => { hold(true); go(i); });
+      bars.append(b);
+    });
+    mark(Math.max(0, set.indexOf(keep)));
+    fill();
+  };
+
+  // Two lines of description on the fullest card; the others take what they have.
+  const LINE = 19;
+  const fill = () => {
+    if (!phone.matches) return;
+    const folds = set.map((c) => c.querySelector('.note')).filter(Boolean);
+    folds.forEach((f) => f.style.setProperty('--n', 2));
+    const room = folds.map((f) => Math.max(2, Math.floor((f.getBoundingClientRect().height + 1) / LINE)));
+    folds.forEach((f, i) => f.style.setProperty('--n', room[i]));
+  };
+  addEventListener('resize', fill);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
+
+  // Whatever moved the list, the bars follow the card that is in front.
+  let queued = false;
+  list.addEventListener('scroll', () => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (!phone.matches || performance.now() < moving) return;
+      const x = list.scrollLeft, o = set[0].offsetLeft;
+      let best = 0; set.forEach((c, i) => { if (Math.abs(c.offsetLeft - o - x) < Math.abs(set[best].offsetLeft - o - x)) best = i; });
+      if (best !== now) mark(best);
+    });
+  }, { passive: true });
+
+  const yours = () => { moving = 0; if (!held) hold(true); };
+  ['touchstart', 'pointerdown', 'wheel', 'focusin'].forEach((e) => list.addEventListener(e, yours, { passive: true }));
+  btn.addEventListener('click', () => hold(!held));
+
+  new IntersectionObserver(([e]) => {
+    const was = seen;
+    seen = me.seen = e.isIntersecting;
+    if (auto && seen && !was && !held && phone.matches && !list.dataset.nudged) {
+      list.dataset.nudged = '1';                       // once: the next card leans in
+      setTimeout(() => list.classList.add('is-nudging'), 500);
+      setTimeout(() => list.classList.remove('is-nudging'), 1500);
+    }
+  }, { threshold: 0.6 }).observe(list);
+
+  const tick = (t) => {
+    const dt = Math.min(100, t - last); last = t;
+    if (phone.matches && seen && !held && REELS.find((r) => r.seen) === me && !document.hidden && set.length > 1) {
+      spent += dt;
+      if (spent >= TURN) go((now + 1) % set.length); else paintBars();
+    }
+    requestAnimationFrame(tick);
+  };
+
+  const mode = () => {
+    list.classList.toggle('is-reel', phone.matches);
+    if (!phone.matches) list.scrollLeft = 0; else fill();
+  };
+  phone.addEventListener('change', mode);
+  // "Show all" adds the other papers to the reel in their places.
+  new MutationObserver(() => { if (cards().length !== set.length) { build(); go(now); } })
+    .observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  build(); hold(held); mode(); requestAnimationFrame(tick);
 }
