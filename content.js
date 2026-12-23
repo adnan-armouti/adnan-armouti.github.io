@@ -46,6 +46,7 @@ const WORK = [
     pair: 'alternate',
     resources: [
       { label: 'project page', href: 'https://shape-from-radar.github.io/' },
+      { label: 'paper',        href: 'https://arxiv.org/abs/2612.37699' },
     ],
   },
   {
