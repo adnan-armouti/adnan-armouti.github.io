@@ -337,6 +337,17 @@ function onGesture() {
   const go = () => {
     armed = false;
     ['touchstart', 'touchend', 'click'].forEach((e) => removeEventListener(e, go));
+    // iOS lets a clip play later only if it was played inside a touch, clip by
+    // clip. So every clip not running is started and stopped here first: the
+    // second clip of a pair and the cards the reel moves on to can then play
+    // without another touch.
+    document.querySelectorAll('.entry-fig video').forEach((v) => {
+      if (!v.paused) return;
+      v.muted = true;
+      const q = v.play();
+      if (q && q.catch) q.catch(() => {});
+      v.pause();
+    });
     // Hand each figure back to its own controller, so a pair that takes turns
     // resumes with one clip running rather than both at once.
     document.querySelectorAll('.entry-fig').forEach((fig) => {
