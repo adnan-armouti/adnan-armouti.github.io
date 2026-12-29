@@ -183,7 +183,8 @@ function wireMoreWork(listId, linkId) {
     };
     measure();
     addEventListener('resize', measure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    // Safari can call the fonts ready before Inter is in, so watch the word itself.
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(swap.querySelector('.w-shut'));
   }
 
   const count = host.querySelectorAll('.entry').length;
@@ -228,27 +229,8 @@ const folder = (drawers) => (isOpen) => drawers.forEach((d) => {
   d.inert = !isOpen;
 });
 
-// A fold that only exists on a phone: there the screen fills before any of the
-// work appears, so secondary prose waits behind a control. At every other width
-// the control is hidden and the text simply sits in flow.
+// Phones show the news as a short list rather than a window (see wireMoreNews).
 const PHONE = matchMedia('(max-width: 459px)');
-
-function phoneFold(drawer, link, labels) {
-  if (!drawer || !link) return;
-  const fold = folder([drawer]);
-  const ctl = discloser(link, labels, fold, drawer.id);
-  const sync = () => {
-    if (PHONE.matches) fold(ctl.isOpen());
-    else { drawer.classList.remove('is-open'); drawer.inert = false; }
-  };
-  PHONE.addEventListener('change', sync);
-  sync();
-}
-
-function wireMoreBio(drawerId, linkId) {
-  phoneFold(document.getElementById(drawerId), document.getElementById(linkId),
-            { shut: 'more about me', open: 'show less' });
-}
 
 // The news list keeps every entry in flow and simply shows a window on it: a
 // few rows deep and scrollable while folded, its full height once opened. The
@@ -521,17 +503,22 @@ function wireReel(listId, { auto = true, label = 'Papers' } = {}) {
     fill();
   };
 
-  // Two lines of description on the fullest card; the others take what they have.
-  const LINE = 19;
+  // Every card holds six lines of title and description between them. Where the
+  // words run short the figure takes the room, so no card has a gap in it.
+  const LINE = 19, LINES = 6;
   const fill = () => {
     if (!phone.matches) return;
-    const folds = set.map((c) => c.querySelector('.note')).filter(Boolean);
-    folds.forEach((f) => f.style.setProperty('--n', 2));
-    const room = folds.map((f) => Math.max(2, Math.floor((f.getBoundingClientRect().height + 1) / LINE)));
-    folds.forEach((f, i) => f.style.setProperty('--n', room[i]));
+    set.forEach((c) => {
+      const t = c.querySelector('.entry-title'), n = c.querySelector('.note');
+      if (n) n.style.setProperty('--n', Math.max(2, LINES - Math.round(t.getBoundingClientRect().height / LINE)));
+    });
   };
   addEventListener('resize', fill);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
+  // Titles rewrap when the typeface arrives, which Safari does not announce in time.
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(fill);
+    list.querySelectorAll('.entry-title').forEach((t) => ro.observe(t));
+  }
 
   // Whatever moved the list, the bars follow the card that is in front.
   let queued = false;

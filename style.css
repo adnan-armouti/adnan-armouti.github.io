@@ -82,18 +82,18 @@ img { display: block; max-width: 100%; }
 
 /* One link treatment for running text, used everywhere prose appears. */
 a { color: inherit; }
-.prose a, .bio-more a, .ledger-what a, .lede a {
+.prose a, .ledger-what a, .lede a {
   color: var(--ink);
   font-weight: 500;
   text-decoration: underline 1px color-mix(in srgb, var(--mark) 55%, transparent);
   text-underline-offset: 3px;
   transition: color var(--ease), text-decoration-color var(--ease);
 }
-.prose a:hover, .bio-more a:hover, .ledger-what a:hover, .lede a:hover {
+.prose a:hover, .ledger-what a:hover, .lede a:hover {
   color: var(--mark);
   text-decoration-color: currentColor;
 }
-.prose strong, .bio-more strong, .lede strong { font-weight: 600; color: var(--ink); }
+.prose strong, .lede strong { font-weight: 600; color: var(--ink); }
 
 /* --- Masthead ----------------------------------------------------------- */
 
@@ -123,10 +123,9 @@ a { color: inherit; }
   color: var(--ink-2);
 }
 .hero .com b { display: block; font-weight: 600; color: var(--ink); }
-.hero .com span { display: block; }
+.hero .com .m { display: block; }
 .hero .com a { text-decoration: none; transition: color var(--ease); }
 @media (hover: hover) { .hero .com a:hover { color: var(--mark); } }
-.bio-more { margin: 0; color: var(--ink-2); }
 
 .portrait {
   width: 100%;
@@ -273,7 +272,6 @@ section { margin-top: var(--s7); }
   transition: transform 300ms var(--ease-slow);
 }
 .more-toggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
-@media (hover: hover) { .fold-toggle .more-toggle:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 @media (prefers-reduced-motion: reduce) { .more-toggle .caret { transition: none; } }
 
 /* --- News: a short scrolling ledger ------------------------------------- */
@@ -339,37 +337,12 @@ html:not(.js) .drawer { grid-template-rows: 1fr; }     /* no script: nothing fol
   .drawer, .drawer-inner { transition: none; }
 }
 
-/* Phone-only fold: the bio's second paragraph is ordinary flow at every other
-   width, so the work starts nearer the top of a phone screen without costing
-   anything on a desktop. */
-.fold-toggle { display: none; }
-.fold, .fold > .fold-inner { display: block; }
 .name-narrow, .entry-links .on-narrow, .n-brief, .reel { display: none; }
 @media (max-width: 459px) {
-  html.js .fold-toggle { display: block; margin: 0; }
-  html.js .bio-toggle { text-align: center; }
 
   /* The switch moves out into the page gutter. Its 40px touch target centres a
      17px glyph, so the box goes to the window edge to put the mark 12px in. */
-  .topbar .mode { right: calc(var(--s5) * -1); }
-  /* A link inside body copy, not a section label: carnelian and the body's
-     own size, with the same chevron the sections use. */
-  .fold-toggle .more-toggle { color: var(--mark); font-size: 13.5px; letter-spacing: 0; }
-  html.js .fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 360ms var(--ease-slow);
-  }
-  html.js .fold.is-open { grid-template-rows: 1fr; }
-  html.js .fold > .fold-inner {
-    min-height: 0; overflow: hidden;
-    opacity: 0; transform: translateY(-4px);
-    transition: opacity 240ms var(--ease-slow), transform 240ms var(--ease-slow);
-  }
-  html.js .fold.is-open > .fold-inner { opacity: 1; transform: none; transition-delay: 90ms; }
-  @media (prefers-reduced-motion: reduce) {
-    html.js .fold, html.js .fold > .fold-inner { transition: none; }
-  }
+  .topbar .mode { right: -12px; }
 }
 
 .entry, .record {
@@ -560,8 +533,8 @@ a.record-title:hover { color: var(--mark); }
   .hero .prose { grid-row: 4; }
   .hero .title { margin-bottom: 8px; }
   .hero .com { margin: 0 0 var(--s3); font-size: 13px; white-space: normal; }
-  .hero .com span { display: inline-block; }
-  .hero .com span:not(:last-child)::after { content: ','; }
+  .hero .com .m { display: inline-block; }
+  .hero .com .m:not(:last-child)::after { content: ','; }
 }
 
 /* --- Narrow ------------------------------------------------------------- */
@@ -569,38 +542,48 @@ a.record-title:hover { color: var(--mark); }
 /* Between the phone band and ~760px the full-size name would just touch the
    centred nav, so it eases down a step. */
 @media (max-width: 720px) {
-  body { padding: var(--pad-top) var(--s5) var(--s5); }
+  /* A phone is narrow already: 12px of margin all round, half the desktop's. */
+  body { --gut: 12px; padding: var(--gut); }
+  body > .mode { top: 15px; right: var(--gut); }
 
-  /* One column: name, photo, links, title, committee, bio. .who dissolves too, so
-     the name can go above the photo. */
-  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: center; }
-  .hero .who { display: contents; }
-  .hero .who > *, .hero .about > *, .hero .com { grid-column: 1; }
-  /* Sized so it always clears the theme switch, down to the narrowest phone. */
-  .hero h1 { grid-row: 1; margin: -11px 0 8px; font-size: clamp(20px, calc((100vw - 82px) / 7.4), 36px); line-height: 1.12; text-align: center; }
-  body > .mode { top: 20px; }
-  .portrait { grid-row: 2; width: 156px; }
-  /* Bare glyphs, 16px apart; the padding around each makes a 33 x 44px target
-     without taking any room on the page. */
-  .contact { position: static; grid-row: 3; height: 17px; margin: 15px 0 0; padding: 0; justify-content: center; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .contact a { padding: 13.5px 8px; }
-  .contact .cv { margin-right: 0; padding-right: 6.4px; }
-  .hero .title { grid-row: 4; margin: 6px 0 3px; font-size: 13.5px; line-height: 1.6; text-align: center; }
-  /* The committee reads as one running line of text. */
-  .hero .com { grid-row: 5; justify-self: start; margin: 0; font-size: 13.5px; line-height: 1.6; }
-  .hero .com b, .hero .com span { display: inline; }
-  .hero .com b { font-weight: 400; color: inherit; }
-  .hero .com b::after { content: ':'; }
-  .hero .com a { color: var(--ink); font-weight: 500; text-decoration: underline 1px color-mix(in srgb, var(--mark) 55%, transparent); text-underline-offset: 3px; }
-  .hero .prose { grid-row: 6; margin-top: 9px; }
-  .hero .prose p { font-size: 14.5px; line-height: 22px; }
-  .hero .prose p:not(.bio-toggle) { text-align: left; }
+  /* The photo, and beside it three groups evenly spaced: who, links, committee. Each
+     line there has a fixed height, 136px in all, so the photo is given that height and
+     the two end level at any width. Type narrows with the column (--col). */
+  .hero {
+    --photo: min(32vw, 136px); --col: calc(100vw - var(--photo) - 38px);
+    grid-template: auto auto auto auto auto / var(--photo) minmax(0, 1fr);
+    column-gap: 14px; margin-bottom: 0;
+  }
+  .hero .who, .hero .who picture { display: contents; }
+  .portrait { grid-column: 1; grid-row: 1 / 5; height: 136px; aspect-ratio: auto; border-radius: 12px; }
+  .hero h1 { margin: -4px 0 0; font-size: min(32px, calc((var(--col) - 30px) / 7.4)); line-height: 36px; white-space: nowrap; }
+  .hero .title { margin: 0; font-size: min(13.5px, calc(var(--col) / 17.8)); line-height: 18px; white-space: nowrap; }
+
+  .contact {
+    position: static; grid-column: 2; grid-row: 3; justify-self: start;
+    gap: 17px; height: 18px; margin: 9px 0 10px -1px; padding: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .contact a { position: relative; }
+  .contact a::after { content: ""; position: absolute; inset: -9px -8px; }
+  .contact svg { width: 18px; height: 18px; }
+  .contact [title="GitHub"] svg { width: 16.5px; height: 16.5px; }     /* these two fill their box; */
+  .contact [title="LinkedIn"] svg { width: 15px; height: 15px; }       /* drawn smaller, all look one size */
+  .contact .cv { margin: 0; font-size: 15px; letter-spacing: .03em; line-height: 18px; }
+
+  .hero .com { grid-row: 4; margin: 0; font-size: min(12.5px, calc(var(--col) / 16)); line-height: 17px; }
+  .hero .com .m { display: inline; white-space: nowrap; }
+
+  .hero .prose { grid-column: 1 / -1; grid-row: 5; margin-top: 12px; }
+  .hero .prose p { margin-bottom: 8px; font-size: 13.5px; line-height: 20px; }
+  .hero .prose p:last-child { margin-bottom: 0; }
 
   /* Papers and patents become reels: one card at a time, centred, its neighbours
      showing at the edges. wireReel adds the bars and moves them on. */
   .worklist, .recordlist {
-    display: flex; gap: 12px;
-    margin: 0 calc(var(--s5) * -1); padding: 2px calc((100vw - min(300px, 100vw - 76px)) / 2) 6px;
+    --card: min(345px, 100vw - 64px);
+    display: flex; gap: 8px;
+    margin: 0 calc(var(--gut) * -1); padding: 2px calc((100vw - var(--card)) / 2) 6px;
     overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -610,30 +593,30 @@ a.record-title:hover { color: var(--mark); }
   .drawer:not(.is-open) { display: none; }
   .drawer.is-open, .drawer.is-open > .drawer-inner { display: contents; }
   .entry, .record {
-    flex: 0 0 min(300px, calc(100vw - 76px));
+    flex: 0 0 var(--card);
     scroll-snap-align: center; scroll-snap-stop: always;
     transition: opacity 320ms var(--ease-slow), box-shadow var(--ease);
   }
   .is-reel .entry:not(.is-now), .is-reel .record:not(.is-now) { opacity: .5; }
 
   /* A paper: one clip across the top, text below. Title, authors and description
-     share a 19px line, and each description is given exactly the lines its card
-     has left (--n, set by wireReel), so every card is full and all are one height. */
-  .entry { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 0; row-gap: 0; }
+     share a 19px line, and title and description together get six of them (--n, set by
+     wireReel). The figure takes up any slack, so all cards are full and one height. */
+  .entry { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; padding: 0; row-gap: 0; }
   /* 16:9 held open by padding: Safari gives a stretched grid item with an
      aspect-ratio and nothing in flow no size at all. */
   .entry-fig  { grid-column: 1; grid-row: 1; width: 100%; border-radius: 0; }
   .entry-fig::before { content: ""; display: block; padding-top: 56.25%; }
   .entry-body { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; padding: 11px 14px 13px; }
   .entry-venue { top: 9px; }
-  .entry-title { margin-bottom: 4px; line-height: 19px; letter-spacing: -.008em; }
+  .entry-title { margin-bottom: 4px; font-size: clamp(12.5px, calc((100vw - 92px) / 20.6), 15px); line-height: 19px; letter-spacing: -.008em; }
   .t-lead, .t-rest { display: inline; font: inherit; letter-spacing: inherit; }
   .t-colon { position: static; clip-path: none; }
   .entry-authors { margin: 0 0 4px; font-size: 12.5px; line-height: 19px; }
   .name-wide, .n-full, .entry-links .on-wide { display: none; }      /* short forms */
   .name-narrow, .n-brief, .entry-links .on-narrow { display: inline; }
   .note { flex: 1 1 auto; overflow: hidden; }
-  .entry-note { margin: 0; font-size: 13px; line-height: 19px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--n, 2); overflow: hidden; }
+  .entry-note { margin: 0; font-size: 13px; line-height: 19px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--n, 4); overflow: hidden; }
   .entry-links { flex-wrap: nowrap; justify-content: center; margin-top: 9px; }
   .entry-links a { position: relative; padding: 4.5px 10px 5.5px; color: var(--mark); font-weight: 500; }
   .entry-links a::after { content: ""; position: absolute; inset: -8px -3px; }
@@ -646,23 +629,36 @@ a.record-title:hover { color: var(--mark); }
   .record-title { margin-bottom: 6px; font-size: 15px; line-height: 19px; }
   .record .entry-authors { margin: 0; }
 
-  /* One bar per card, filling as its turn runs, and a pause button. */
-  .reel { display: flex; align-items: center; gap: 4px; height: 44px; margin-top: 2px; }
-  .reel-bars { flex: 1; display: flex; gap: 5px; }
-  .reel-bar { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
-  .reel-bar i { display: block; height: 4px; border-radius: 2px; background: var(--rule-2); overflow: hidden; }
-  .reel-bar b { display: block; height: 100%; border-radius: 2px; background: var(--mark); transform: scaleX(0); transform-origin: 0 50%; }
+  /* Under the cards, never wider than one: where you are, and a pause button.
+     The marks are small; each one's reach is not. */
+  .reel { position: relative; display: flex; align-items: center; justify-content: center; height: 24px; margin: -3px auto 0; width: max-content; }
+  .reel-bars { display: flex; }
+  .reel-bar { position: relative; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+  .reel-bar::after { content: ""; position: absolute; inset: -6px 0 -12px; }
+  .reel-bar i { display: block; height: 4px; border-radius: 4px; background: var(--rule-2); overflow: hidden; transition: width 260ms var(--ease-slow); }
+  .reel-bar b { display: block; height: 100%; border-radius: inherit; background: var(--mark); transform: scaleX(0); transform-origin: 0 50%; }
   .reel-bar.is-past b { transform: none; }
-  .reel-play { flex: none; width: 44px; height: 44px; margin-right: -13px; padding: 0; border: 0; background: none; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
-  .reel-play svg { width: 18px; height: 18px; }
+  .reel-play { position: relative; flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+  .reel-play::after { content: ""; position: absolute; inset: -8px -14px -12px -4px; }
+  .reel-play svg { width: 14px; height: 14px; }
   .reel-play .i-play, .reel.is-held .i-pause { display: none; }
   .reel.is-held .i-play { display: block; }
+  /* Dots, the current one a pill that fills; the button hangs beside them. */
+  .reel-bar { padding: 0 4px; }
+  .reel-bar i { width: 6px; height: 6px; }
+  .reel-bar[aria-current] i { width: 24px; }
+  .reel-bar:not([aria-current]) b { transform: scaleX(0); }
+  .reel-play { position: absolute; left: 100%; margin-left: 4px; }
   .is-nudging .entry, .is-nudging .record { animation: nudge 900ms var(--ease-slow) 1; }
 
   .more-toggle { position: relative; }
   .more-toggle::after { content: ""; position: absolute; inset: -12px -10px; }
-  .rubric { gap: var(--s2); }
+  section { margin-top: 16px; }
+  .hero + section { margin-top: 22px; }
+  .rubric { gap: var(--s2); margin-bottom: 10px; }
   .ledger-row { grid-template-columns: 76px minmax(0, 1fr); gap: var(--s3); }
+  .ledger { margin-bottom: -5px; }                     /* its last row carries padding of its own */
+  .colophon { margin-top: 17px; padding-top: 0; }      /* the same gap as between sections */
   .lede h1 { font-size: 24px; }
 }
 @keyframes nudge { 0%, 100% { transform: none; } 45% { transform: translateX(-44px); } }
@@ -670,8 +666,8 @@ a.record-title:hover { color: var(--mark); }
 @media (max-width: 459px) {
   /* News is a short list here, not a window that scrolls inside the page. */
   .ledger.is-folded { max-height: none; overflow: visible; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
-  .ledger.is-folded .ledger-row:nth-child(n+4) { display: none; }
-  .ledger.is-folded .ledger-row:nth-child(3) { border-bottom: 0; }
+  .ledger.is-folded .ledger-row:nth-child(n+6) { display: none; }
+  .ledger.is-folded .ledger-row:nth-child(5) { border-bottom: 0; }
 }
 @media (max-width: 345px) {
   .entry-links.many { gap: 4px; }
@@ -682,7 +678,7 @@ a.record-title:hover { color: var(--mark); }
 /* Comfortable hit areas on touch, without changing how the glyphs look. */
 @media (hover: none) and (pointer: coarse) {
   body > .mode { top: calc(var(--pad-top) - 3px); right: var(--s3); }
-  @media (max-width: 720px) { body > .mode { top: 9px; } }
+  @media (max-width: 720px) { body > .mode { top: 3px; right: 0; } }
   .mode {
     min-width: 40px;
     min-height: 40px;
