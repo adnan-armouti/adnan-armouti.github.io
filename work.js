@@ -449,7 +449,7 @@ function wireReel(listId, { auto = true, label = 'Papers' } = {}) {
   const list = document.getElementById(listId);
   if (!list) return;
   const TURN = 6500;                                   // one card's turn, in ms
-  const phone = matchMedia('(max-width: 720px)');
+  const phone = matchMedia('(max-width: 480px)');   // the cards' width in style.css
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const cards = () => [...list.querySelectorAll('.entry, .record, .fact')].filter((c) => !c.closest('.drawer:not(.is-open)'));
 
